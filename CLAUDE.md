@@ -85,6 +85,12 @@ honestidade o que não foi testado (aparelho real, widget, notificação).
 - Scripts que reescrevem arquivos no Windows gravam CRLF e quebram o
   Prettier: grave com `\n` ou rode `npx eslint --fix .`.
 - web: `output: "single"` no `app.json` (SSR derruba o dev server).
+- react-native-web 0.21 ignora `accessibilityState`: use `aria-selected`,
+  `aria-checked` etc. (os testes e2e dependem disso).
+- Botão dentro de botão quebra o HTML na web: elemento clicável fica fora
+  do `Pressable` pai.
+- Arquivo de widget começa com `'use no memo'`: o React Compiler quebra o
+  `react-native-android-widget` ("Invalid hook call").
 
 ## Específico do Kairo
 

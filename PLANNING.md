@@ -2,12 +2,16 @@
 
 > Documento vivo e fonte da verdade do projeto. Qualquer sessão nova (com
 > contexto zerado) deve conseguir retomar o trabalho lendo só este arquivo.
-> Última atualização: 2026-12-06 (armazenamento local primeiro; backend adiado).
+> Última atualização: 2026-12-06 (Fase 1 e Fase 2 implementadas; falta testar em aparelho).
 
 ## Status geral
 
-**Fase atual:** planejamento. Nenhum código escrito. Decisões tomadas; falta
-o usuário aprovar este plano para iniciar o setup.
+**Fase atual:** Fase 1 (app local) e Fase 2 (widget Android) implementadas e
+verificadas com tsc, lint, Vitest, Playwright (web) e `expo export` dos três
+alvos. **Nada foi testado em aparelho real**: notificações, widget, seletor de
+arquivo nativo e compartilhamento do backup só foram verificados por
+compilação. Próximo passo: build de desenvolvimento no Android
+(`npx expo run:android` ou EAS) para testar lembretes e widget; depois a Fase 3.
 
 **Decisão central (2026-12-06):** o app começa **sem banco e sem login**.
 Tudo fica salvo no próprio aparelho (AsyncStorage). O código já é organizado
@@ -19,33 +23,34 @@ backend (Fase 3).
 
 **Fase 1 — App local (celular + web), sem login:**
 
-- [ ] Plano aprovado pelo usuário
-- [ ] Setup do projeto (Expo SDK 58 + TypeScript + Expo Router, igual ao SpendWise)
-- [ ] ESLint + Prettier + Vitest + Playwright configurados
-- [ ] Camada de dados: tipos, repositórios e implementação local (AsyncStorage) com testes
-- [ ] Primeira abertura: cria agendas padrão e aparência padrão
-- [ ] Tema customizável (cor de fundo, cor de destaque, fonte, peso do número do dia)
-- [ ] Agendas (criar/editar/excluir, cor, mostrar/ocultar)
-- [ ] Compromissos: CRUD, dia inteiro / com horário, vários dias, cor própria
-- [ ] Visão de mês no celular (grade + lista do dia selecionado)
-- [ ] Visão de 2 semanas e visão de agenda (lista) no celular
-- [ ] Layout de computador (barra lateral + grade do mês, como o print do Google Agenda)
-- [ ] Feriados nacionais do Brasil (calculados no app, liga/desliga)
-- [ ] Repetição (diária, semanal, mensal, anual) com exceções
-- [ ] Lembretes no Android (notificação local, `expo-notifications`)
-- [ ] Importar do Google Agenda (arquivo `.ics`)
-- [ ] Backup: exportar e importar todos os dados num arquivo
-- [ ] README de setup finalizado
+- [x] Plano aprovado pelo usuário
+- [x] Setup do projeto (Expo SDK 58 + TypeScript + Expo Router, igual ao SpendWise)
+- [x] ESLint + Prettier + Vitest + Playwright configurados
+- [x] Camada de dados: tipos, repositórios e implementação local (AsyncStorage) com testes
+- [x] Primeira abertura: cria agendas padrão e aparência padrão
+- [x] Tema customizável (cor de fundo, cor de destaque, fonte, peso do número do dia)
+- [x] Agendas (criar/editar/excluir, cor, mostrar/ocultar)
+- [x] Compromissos: CRUD, dia inteiro / com horário, vários dias, cor própria
+- [x] Visão de mês no celular (grade + lista do dia selecionado)
+- [x] Visão de 2 semanas e visão de agenda (lista) no celular
+- [x] Layout de computador (barra lateral + grade do mês, como o print do Google Agenda)
+- [x] Feriados nacionais do Brasil (calculados no app, liga/desliga)
+- [x] Repetição (diária, semanal, mensal, anual) com exceções
+- [x] Lembretes no Android (notificação local, `expo-notifications`)
+- [x] Importar do Google Agenda (arquivo `.ics`)
+- [x] Backup: exportar e importar todos os dados num arquivo
+- [x] README de setup finalizado
 
 **Fase 2 — Widget Android na tela inicial:**
 
-- [ ] Migração do Expo Go para development build (`expo-dev-client`)
-- [ ] Snapshot (~100 dias) salvo no aparelho a cada alteração
-- [ ] Widget Android (`react-native-android-widget`) com período configurável:
+- [x] Migração do Expo Go para development build (`expo-dev-client`)
+      (dependência e plugin prontos; build ainda não gerado)
+- [x] Snapshot (~100 dias) salvo no aparelho a cada alteração
+- [x] Widget Android (`react-native-android-widget`) com período configurável:
       1, 2 ou 3 semanas, mês inteiro, 2 meses
-- [ ] Tela de configuração por widget com prévia ao vivo (período, detalhe,
+- [x] Tela de configuração por widget com prévia ao vivo (período, detalhe,
       agendas, aparência própria, cabeçalho, feriados)
-- [ ] Conteúdo adaptado ao tamanho real do widget
+- [x] Conteúdo adaptado ao tamanho real do widget
 
 **Fase 3 — Backend Supabase, contas e compartilhamento:**
 
@@ -828,6 +833,77 @@ Formato: `[data] decisão ou progresso — detalhe`
   compromisso por quem criou, selo "Pode editar", conexão desfeita não tira
   ninguém dos compromissos, regras de `connections`/`event_participants`,
   RPCs, processo de migrations e PGlite, motivo de não haver Web Push).
+
+- **2026-12-06** — **Fase 1 implementada.** Camada `src/data` (repositórios
+  locais com fila única de gravação e aviso de mudança), primeira abertura,
+  tema derivado da cor de fundo, agendas, compromissos (dia inteiro, horário,
+  vários dias, cor própria, repetição com escopo "só este / este e os
+  seguintes / todos"), visões de mês, 2 semanas e agenda no celular, layout
+  de computador (barra superior, barra lateral com mini calendário e
+  agendas, formulários em modal), feriados, lembretes Android, importação
+  `.ics`, backup JSON. Campos novos no schema local: `holiday_color` e
+  `default_all_day_reminders` em `appearance_settings` (entram no SQL da
+  Fase 3).
+- **2026-12-06** — Importação `.ics` com prévia: mostra quantos entram,
+  repetições mantidas, repetições ajustadas (regras que o app não suporta,
+  como "2ª terça do mês", viram avulsos até 1 ano) e quantos ficam de fora
+  pela data. Sugere a agenda de mesmo nome (`X-WR-CALNAME`) ou cria uma.
+  Reimportar o mesmo arquivo atualiza os compromissos pelo UID em vez de
+  duplicar.
+- **2026-12-06** — Bugs achados nos testes Playwright e corrigidos: o
+  react-native-web 0.21 ignora `accessibilityState` (seleção passou a usar
+  `aria-selected`/`aria-checked`); botão "Mais N" ficava dentro do botão do
+  dia (HTML inválido); `Switch` na web ficava com a cor padrão (agora
+  `ThemedSwitch`); reimportação criava agenda duplicada. Playfair Display
+  tem números antigos: dia do mês usa `fontVariant: ['lining-nums']`.
+- **2026-12-06** — **Fase 2 implementada (sem teste em aparelho).** Snapshot
+  e configuração por `widgetId` ficam em `src/data/device.ts` (sempre local,
+  não vão para o banco). Lógica pura de período e detalhe em
+  `features/widget/layout.ts`; o desenho é testado no Vitest montando a
+  árvore com o `buildWidgetTree` da lib para os cinco períodos. O arquivo do
+  widget precisa de `'use no memo'` (o React Compiler quebra a lib). Ponto
+  de entrada passou a ser `index.ts` (registra a tarefa do widget e a tela
+  de configuração no Android). Em Ajustes, "Widget na tela inicial" pede ao
+  launcher para fixar o widget; para reconfigurar, tocar e segurar no
+  widget. As 34 fontes vão para o APK pelo plugin (cerca de 7 MB a mais).
+  Na virada do dia o widget refaz o snapshot sozinho ao redesenhar. A lib lança
+  erro já ao ser importada no Expo Go, então só é carregada fora dele
+  (`features/widget/widgetApi.android.ts`): no Expo Go o app abre sem widget.
+  Criado `eas.json` com o perfil `development` (dev client) e `preview` (APK).
+
+- **2026-12-06** — **Teste no emulador Android** (Pixel 10 Pro, API 36,
+  build de desenvolvimento com `npx expo run:android`). Funcionou: abertura,
+  criar/editar/excluir compromisso (inclusive repetido com "este e os
+  seguintes" e "só este"), lembrete disparado na hora (canal "lembretes"),
+  widget fixado por Ajustes, toque no dia e no "+" do widget abrindo o app,
+  tela de configuração com prévia, widget de mês com aparência própria e
+  transparência, atualização do widget após importar/editar, seletor de cor
+  arrastando, backup pela folha de compartilhamento, importação `.ics` pelo
+  seletor de arquivos. Corrigido no teste: anel do dia selecionado ficava
+  quadrado no Android ao trocar de dia (borda adicionada depois perde o
+  arredondamento; agora a borda é sempre presente e transparente); no modo
+  "aparência própria" do widget as linhas usavam a cor do texto cheia e os
+  dias de fora do mês não ficavam apagados; linhas do widget com alturas
+  diferentes; chaves da configuração do widget com a cor padrão do Android
+  e título colado no topo (faltava área segura); ícone monocromático
+  quebrado (era só um ponto), que também virava o ícone da notificação (agora
+  há `notification-icon.png`); seletores nativos de data/hora em verde-azulado
+  (agora dourados pelo plugin; os botões OK/Cancelar do relógio continuam na
+  cor do sistema, o plugin não expõe essa cor); concordância "1 anterior
+  fica" / "1 repetição... ela vira" na prévia da importação; faixa de matiz
+  do seletor de cor quase preta com cor escura.
+- **2026-12-06** — Build Android no Windows: o CMake 3.22.1 do SDK traz um
+  `ninja` que não aceita caminhos longos e a compilação C++ falha
+  ("Filename longer than 260 characters"). Solução: instalar `cmake;3.31.6`
+  pelo `sdkmanager` e apontar `cmake.dir` no `android/local.properties`
+  (refazer depois de cada `expo prebuild`, que recria a pasta).
+  Lembretes usam alarme inexato (o Android pode atrasar até ~3 min).
+
+- **2026-12-06** — "Widget na tela inicial" agora pergunta o período antes
+  de fixar (o Android não devolve o id do widget novo: a escolha fica
+  pendente por 2 minutos e o widget a assume ao ser adicionado). "2 meses"
+  empilhado num widget baixo cortava os números: passa a ficar lado a lado
+  sozinho quando não cabe. Testado no emulador.
 
 <!--
 Ao continuar em uma nova sessão: leia este arquivo inteiro primeiro
